@@ -199,7 +199,8 @@ Run the tests with line-coverage reporting:
 npm run test:coverage
 ```
 
-The latest recorded run had 18 passing tests and 63.11% line coverage. Results can change when tests or application code change.
+Latest recorded run: 29 tests passed across 7 suites. Coverage: 66.56% lines, 65.43% statements, 41.66% branches, and 45.83% functions. Results can change
+when tests or application code change.
 
 ### Postman collection
 

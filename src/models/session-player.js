@@ -16,6 +16,8 @@ module.exports = (sequelize, DataTypes) =>
         allowNull: false,
         defaultValue: 'campus',
       },
+      current_question_id: { type: DataTypes.INTEGER, allowNull: true },
+      question_started_at: { type: DataTypes.DATE, allowNull: true },
       time_penalty_sec: {
         type: DataTypes.INTEGER,
         allowNull: false,

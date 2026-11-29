@@ -25,6 +25,24 @@ router.get(
   sessionController.get
 );
 
+// Any signed-in account may read the live leaderboard.
+router.get(
+  '/:code/leaderboard',
+  requireUser(),
+  sessionRules.codeParam(),
+  validate,
+  playerController.leaderboard
+);
+
+// A signed-in player requests the current question for their seat.
+router.get(
+  '/:code/current-question',
+  requireUser(),
+  playerRules.currentQuestionRules,
+  validate,
+  playerController.currentQuestion
+);
+
 // A signed-in player submits an answer to a question in this session.
 router.post(
   '/:code/answers',

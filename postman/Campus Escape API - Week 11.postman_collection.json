@@ -502,6 +502,46 @@
           "response": []
         },
         {
+          "name": "Player gets current question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question returns 200 without the answer key\", function () {\r\n  pm.response.to.have.status(200);\r\n\r\n  const body = pm.response.json();\r\n\r\n  pm.expect(body.completed).to.eql(false);\r\n  pm.expect(body.question).not.to.have.property(\"correct_index\");\r\n  pm.expect(body.choices).to.be.an(\"array\").that.is.not.empty;\r\n\r\n  pm.collectionVariables.set(\r\n    \"questionId\",\r\n    body.question.question_id\r\n  );\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{code}}/current-question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{code}}",
+                "current-question"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Player submits correct answer",
           "event": [
             {
@@ -529,7 +569,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"question_id\": 1,\r\n  \"choice_index\": 0\r\n}",
+              "raw": "{\r\n  \"question_id\": {{questionId}},\r\n  \"choice_index\": 0\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -545,6 +585,46 @@
                 "sessions",
                 "{{code}}",
                 "answers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Player reads leaderboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Leaderboard returns players in score order\", function () {\r\n  pm.response.to.have.status(200);\r\n\r\n  const body = pm.response.json();\r\n  pm.expect(body.join_code).to.eql(\r\n    pm.collectionVariables.get(\"code\")\r\n  );\r\n  pm.expect(body.players).to.be.an(\"array\").that.is.not.empty;\r\n\r\n  for (let i = 1; i < body.players.length; i += 1) {\r\n    pm.expect(body.players[i - 1].score)\r\n      .to.be.at.least(body.players[i].score);\r\n  }\r\n});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{code}}/leaderboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{code}}",
+                "leaderboard"
               ]
             }
           },

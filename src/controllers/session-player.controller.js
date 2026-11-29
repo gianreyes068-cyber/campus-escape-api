@@ -24,6 +24,13 @@ async function join(req, res) {
   });
 }
 
+async function currentQuestion(req, res) {
+  const { code } = matchedData(req, { locations: ['params'] });
+  const result = await service.currentQuestion(code, req.user);
+
+  res.status(200).json(result);
+}
+
 async function answer(req, res) {
   const { code } = matchedData(req, { locations: ['params'] });
   const { question_id: questionId, choice_index: choiceIndex } = matchedData(
@@ -41,4 +48,11 @@ async function answer(req, res) {
   res.status(201).json(result);
 }
 
-module.exports = { join, answer };
+async function leaderboard(req, res) {
+  const { code } = matchedData(req, { locations: ['params'] });
+  const result = await service.leaderboard(code);
+
+  res.status(200).json(result);
+}
+
+module.exports = { join, currentQuestion, answer, leaderboard };
