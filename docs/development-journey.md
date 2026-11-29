@@ -30,7 +30,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Nov 29, 2026 · Time spent: 1 hour and 37 minutes
 - Goal: Add sequential timed gameplay, server-side scoring, and a live leaderboard.
 - What I built: Added current-question tracking and a server timestamp for each player. Added `GET /api/v1/sessions/:code/current-question` (`200`), updated answer submission to enforce the active question and calculate points using server time (`201`), and added `GET /api/v1/sessions/:code/leaderboard` (`200`). Updated the Postman flow to get a question, answer it, then read the leaderboard.
-- Evidence: Week 14 automatic check passed with 45 passed and 0 failed. Jest passed 29 tests across 7 suites; line coverage was 66.56%. Add this branch’s PR link and commit hashes after pushing it.
+- Evidence: Week 14 automatic check: 45 passed, 0 failed; Jest: 29 tests across 7 suites; line coverage: 66.56%; [PR #8](https://github.com/gianreyes068-cyber/campus-escape-api/pull/8) · commit `91356d7`.
 - Problem I hit: Answer submission awarded a fixed score and did not track which question was active or when its timer started.
 - How I solved it: Stored each player’s active question and server start time, calculated elapsed time on the server, and tested the scoring boundaries and leaderboard ranking.
 - Decision I made and why: Correct answers can earn up to 100 points per difficulty level, reduced linearly as the question time limit runs out. Wrong answers and answers at or after the limit earn 0. The tradeoff is that faster answers earn more points.
