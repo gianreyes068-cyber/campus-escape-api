@@ -91,6 +91,9 @@ All API endpoints use this base path:
 ```text
 http://localhost:3001/api/v1
 ```
+Live API: https://campus-escape-gianr.onrender.com/api/v1
+
+
 
 ### Hub endpoints
 
