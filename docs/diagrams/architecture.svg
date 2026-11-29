@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Campus Escape API Architecture</title>
+  <desc id="desc">Clients send requests to a secured Express API. Requests pass through routes, validation and authentication, controllers, services, and Sequelize data access to PostgreSQL. Cover uploads use local file storage, and Swagger serves the API documentation.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#172033}.title{font-size:28px;font-weight:700}.subtitle{font-size:14px;fill:#475569}.box-title{font-size:16px;font-weight:700}.box-copy{font-size:13px;fill:#334155}.small{font-size:12px;fill:#475569}.client{fill:#eff6ff;stroke:#2563eb;stroke-width:2}.layer{fill:#fff;stroke:#64748b;stroke-width:1.5}.feature{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.5}.data{fill:#ecfdf5;stroke:#059669;stroke-width:2}.warning{fill:#fff7ed;stroke:#ea580c;stroke-width:1.5}.line{fill:none;stroke:#334155;stroke-width:2;marker-end:url(#arrow)}.blue-line{fill:none;stroke:#2563eb;stroke-width:2;marker-end:url(#arrowBlue)}.dashed{stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1200" height="900" fill="#ffffff"/>
+  <text x="600" y="44" text-anchor="middle" class="title">Campus Escape API — Architecture</text>
+  <text x="600" y="70" text-anchor="middle" class="subtitle">Request flow, application layers, database, documentation, and cover-file storage</text>
+
+  <rect x="70" y="105" width="280" height="70" rx="12" class="client"/>
+  <text x="210" y="135" text-anchor="middle" class="box-title">Player / Host Client</text>
+  <text x="210" y="157" text-anchor="middle" class="box-copy">Browser or mobile frontend</text>
+  <rect x="460" y="105" width="280" height="70" rx="12" class="client"/>
+  <text x="600" y="135" text-anchor="middle" class="box-title">Library Game Hub</text>
+  <text x="600" y="157" text-anchor="middle" class="box-copy">Calls results with X-Hub-Key</text>
+  <rect x="850" y="105" width="280" height="70" rx="12" class="client"/>
+  <text x="990" y="135" text-anchor="middle" class="box-title">Developer Tools</text>
+  <text x="990" y="157" text-anchor="middle" class="box-copy">Postman and Swagger UI</text>
+
+  <rect x="120" y="215" width="960" height="500" rx="18" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="150" y="248" class="box-title">Campus Escape API — Node.js and Express 5</text>
+
+  <rect x="390" y="270" width="420" height="58" rx="10" class="layer"/>
+  <text x="600" y="294" text-anchor="middle" class="box-title">Security and request middleware</text>
+  <text x="600" y="315" text-anchor="middle" class="box-copy">Helmet · CORS · JSON parsing · JWT identity where required</text>
+
+  <rect x="390" y="355" width="420" height="58" rx="10" class="layer"/>
+  <text x="600" y="379" text-anchor="middle" class="box-title">Routes and validation</text>
+  <text x="600" y="400" text-anchor="middle" class="box-copy">/api/v1 · auth · question sets · sessions · Hub · docs</text>
+
+  <rect x="390" y="440" width="420" height="58" rx="10" class="layer"/>
+  <text x="600" y="464" text-anchor="middle" class="box-title">Controllers</text>
+  <text x="600" y="485" text-anchor="middle" class="box-copy">Read validated input and send HTTP responses</text>
+
+  <rect x="390" y="525" width="420" height="58" rx="10" class="layer"/>
+  <text x="600" y="549" text-anchor="middle" class="box-title">Services</text>
+  <text x="600" y="570" text-anchor="middle" class="box-copy">Authentication · game rules · scoring · results</text>
+
+  <rect x="390" y="610" width="420" height="58" rx="10" class="layer"/>
+  <text x="600" y="634" text-anchor="middle" class="box-title">Repositories and Sequelize</text>
+  <text x="600" y="655" text-anchor="middle" class="box-copy">Database queries and model-based access</text>
+
+  <rect x="155" y="365" width="195" height="92" rx="10" class="feature"/>
+  <text x="252" y="393" text-anchor="middle" class="box-title">API Documentation</text>
+  <text x="252" y="416" text-anchor="middle" class="box-copy">OpenAPI JSON</text>
+  <text x="252" y="437" text-anchor="middle" class="box-copy">Swagger UI at /docs/</text>
+
+  <rect x="850" y="365" width="195" height="92" rx="10" class="feature"/>
+  <text x="947" y="393" text-anchor="middle" class="box-title">Cover image handling</text>
+  <text x="947" y="416" text-anchor="middle" class="box-copy">PNG / JPEG upload</text>
+  <text x="947" y="437" text-anchor="middle" class="box-copy">Static files at /uploads</text>
+
+  <rect x="850" y="515" width="195" height="105" rx="10" class="warning"/>
+  <text x="947" y="543" text-anchor="middle" class="box-title">Error handling</text>
+  <text x="947" y="566" text-anchor="middle" class="box-copy">Consistent JSON errors</text>
+  <text x="947" y="589" text-anchor="middle" class="small">{ error: { code, message } }</text>
+
+  <path d="M210 175 V245 H390" class="line"/>
+  <path d="M600 175 V270" class="line"/>
+  <path d="M990 175 V245 H810" class="line"/>
+  <path d="M600 328 V355" class="line"/>
+  <path d="M600 413 V440" class="line"/>
+  <path d="M600 498 V525" class="line"/>
+  <path d="M600 583 V610" class="line"/>
+  <path d="M390 384 H350" class="blue-line dashed"/>
+  <path d="M810 384 H850" class="blue-line dashed"/>
+  <path d="M810 555 H850" class="line dashed"/>
+  <path d="M947 457 V478 H810" class="blue-line dashed"/>
+
+  <rect x="285" y="765" width="350" height="88" rx="16" class="data"/>
+  <text x="460" y="798" text-anchor="middle" class="box-title">PostgreSQL Database</text>
+  <text x="460" y="822" text-anchor="middle" class="box-copy">8 tables · schema applied by migrations</text>
+  <path d="M600 668 V735 H460 V765" class="line"/>
+
+  <rect x="720" y="765" width="350" height="88" rx="16" class="warning"/>
+  <text x="895" y="798" text-anchor="middle" class="box-title">uploads/covers</text>
+  <text x="895" y="822" text-anchor="middle" class="box-copy">Render free filesystem is temporary</text>
+  <path d="M1045 410 H1090 V809 H1070" class="blue-line"/>
+
+  <text x="600" y="882" text-anchor="middle" class="small">Production hosting: Render · Environment settings provide secrets and database connection</text>
+</svg>
