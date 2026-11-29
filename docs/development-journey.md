@@ -33,7 +33,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Nov 29, 2026 · Time spent: 2 hours and 6 minutes
 - Goal: Add automated tests and prepare the API to run with deployment settings.
 - What I built: Added Jest and Supertest tests for authentication, question-set behavior, session-player behavior, and API/CORS responses. Added test commands and coverage reporting. Prepared the server and database configuration for deployment, including a local production-style startup rehearsal.
-- Evidence: Week 14 automatic project check passed with 0 failures; `npm test` passed 18 tests; line coverage was 63.11%.
+- Evidence: Week 14 automatic check passed with 0 failures; `npm test` passed 18 tests; line coverage was 63.11%; [deployment-prep PR #6](https://github.com/gianreyes068-cyber/campus-escape-api/pull/6) (`223707e`) · [tests PR #7](https://github.com/gianreyes068-cyber/campus-escape-api/pull/7) (`3ebd826`).
 - Problem I hit: I wasn’t sure why the disposable check database name ended with `_test`.
 - How I solved it: I checked the environment configuration and confirmed it adds `_test` in the test environment, keeping test data separate from my normal development database.
 - Decision I made and why: I keep automated tests on a separate test database so test setup does not erase my normal development data. The tradeoff is that the test database must be created locally.
