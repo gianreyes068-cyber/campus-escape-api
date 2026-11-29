@@ -51,6 +51,15 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 
 
 ## M5 · API documentation and deployment
+- Dates worked: Nov 29, 2026 · Time spent: 1 hour and 20 minutes
+- Goal: Document the Campus Escape API and deploy a live version for the Library Game Hub.
+- What I built: Added the OpenAPI JSON endpoint and Swagger UI. Documented 21 API operations, including their summaries, responses, and authentication. Deployed the API and database to Render, added the live API URL to the README, and confirmed the live health, game-info, OpenAPI, and Swagger UI endpoints work.
+- Evidence: Week 15 automatic check: 51 passed, 0 failed; docs API tests: 3 passed; full Jest suite: 32 tests passed; live API: https://campus-escape-gianr.onrender.com/api/v1 · PR #9 · implementation commit 8eb7451.
+- Problem I hit: The starter OpenAPI document described only 6 operations and still contained placeholder game information.
+- How I solved it: Mounted the docs routes, renamed the docs test so Jest discovers it, replaced the starter spec with the Campus Escape API operations, then deployed and checked the live endpoints.
+- Decision I made and why: I used OpenAPI as the machine-readable API contract and Swagger UI as its interactive view. This makes endpoints easier to inspect, while protected routes still require authentication.
+- Changes to my design set: No database or ERD changes. Added the API operations, request details, authentication, and response statuses to the OpenAPI documentation.
+- What I would explain to a classmate: OpenAPI describes an API in a format tools can read; Swagger UI presents that description as a page where developers can explore the endpoints.
 
 ## M6 · The SE1 portfolio and the release
 
