@@ -1,31 +1,30 @@
-# User guide: [Your Game Title] API
+# User Guide — Campus Escape API
 
-How each kind of user works with the API. Base URL: [your live address]/api/v1. Every endpoint can be tried in Swagger UI at `/docs/`.
+This guide explains how players and hosts use the Campus Escape API.
+
+**Live API base URL:**  
+https://campus-escape-gianr.onrender.com/api/v1
+
+**Interactive API documentation:**  
+https://campus-escape-gianr.onrender.com/api/v1/docs/
+
+All endpoint paths below are relative to the API base URL. For example, the full health-check address is `https://campus-escape-gianr.onrender.com/api/v1/health`.
 
 ## Players
 
-1. [Your step: create an account]
-2. [Your step: log in and keep the token]
-3. [Your step: join a game; what happens on a rejoin]
-4. [Your step: how a player plays your game]
-5. [Your step: the leaderboard or progress]
+### 1. Create an account
 
-[Your description: when a player counts as having completed a game.]
+Send `POST /auth/register` with your school ID, name, email, and password. Registration creates a PLAYER account.
 
-## Hosts
+The server assigns the role. Sending a different role in the request does not give a new account host or administrator privileges.
 
-1. [Your step: prepare the content of a game]
-2. [Your step: start a game and show the code]
-3. [Your step: run the game to the end]
+A successful registration returns **201 Created**. Invalid details return **400 Bad Request**. A school ID that is already registered returns **409 Conflict**.
 
-## Admins
+### 2. Log in
 
-[Your description: managing accounts and roles; the first admin on a new server.]
+Send `POST /auth/login` with your school ID and password. A successful login returns **200 OK** and a bearer token.
 
-## The Library Game Hub
+Keep the token private. For protected requests, send it in this header:
 
-[Your description: GET /results with X-Hub-Key, ?since=, what each game lists.]
-
-## When something goes wrong
-
-[Your description: the error format, and the codes a user of your game is most likely to meet.]
+```text
+Authorization: Bearer <your-token>

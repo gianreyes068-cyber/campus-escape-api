@@ -29,10 +29,12 @@ This is my individual build of my group’s game concept. Every commit in this r
 - Paginate and sort question-set lists.
 - Upload PNG or JPEG question-set covers, up to 1 MB each.
 - Create sessions, look them up by join code, and change their status.
-- Join or rejoin sessions and submit answers.
+- Join or rejoin sessions and request the current question.
+- Submit timed answers that the server scores.
+- Read a session leaderboard.
 - Provide game information and finished-game results to the Library Game Hub.
 - Serve uploaded cover images from the `/uploads` path.
-- Prepare the API for deployment with a database URL, security headers, and a CORS allow-list.
+- Provide OpenAPI documentation and Swagger UI.
 
 ## Setup on your computer
 
@@ -48,7 +50,7 @@ cd campus-escape-api
 npm install
 ```
 
-Copy `.env.example` to `.env`. In `.env`, enter your own local PostgreSQL settings and password. Keep `.env` private; do not commit it.
+Copy `.env.example` to `.env`. Fill in the required local values, including your PostgreSQL settings and password. Use your own local JWT secret and development Hub key. Keep `.env` private; never commit it.
 
 For a new local database, run:
 
@@ -60,7 +62,7 @@ npm run db:check
 npm run dev
 ```
 
-Run `npm run db:create` only the first time you create that database. The API runs at:
+Run `npm run db:create` only the first time you create that database. The local API runs at:
 
 ```text
 http://localhost:3001/api/v1
@@ -81,19 +83,21 @@ http://localhost:3001/api/v1
 | `JWT_SECRET` | A private random value | Secret used to sign login tokens. Keep it private. |
 | `JWT_EXPIRES_IN` | `1h` | Token lifetime. |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins allowed to call the API. |
+| `DATABASE_URL` | Set by Render | PostgreSQL connection URL used in production. |
 
-In production, the database can be configured with `DATABASE_URL`. Do not commit database URLs, passwords, JWT secrets, or the real Hub API key.
+Do not commit database URLs, passwords, JWT secrets, or the real Hub API key.
 
 ## API
 
-All API endpoints use this base path:
+All API endpoints use this local base path:
 
 ```text
 http://localhost:3001/api/v1
 ```
+
 Live API: https://campus-escape-gianr.onrender.com/api/v1
 
-
+Swagger UI is available at `/docs/`. The OpenAPI document is available at `/openapi.json`.
 
 ### Hub endpoints
 
@@ -109,7 +113,14 @@ Example Hub header:
 X-Hub-Key: your-local-development-key
 ```
 
-Use your local development key when testing locally. Never publish the real deployment key.
+Use a local development key when testing locally. Never publish the real deployment key.
+
+### Documentation endpoints
+
+| Method | Path | Purpose | Success status |
+|---|---|---|---|
+| `GET` | `/openapi.json` | Returns the OpenAPI specification as JSON. | `200` |
+| `GET` | `/docs/` | Opens the interactive Swagger UI. | `200` |
 
 ### Account endpoints
 
@@ -158,7 +169,11 @@ GET /api/v1/question-sets?page=1&limit=10&sort=title&order=asc
 | `GET` | `/sessions/:code` | Reads a session by its join code. | `200` |
 | `PATCH` | `/sessions/:code` | Changes the session status. Requires its host. | `200` |
 | `POST` | `/sessions/:code/players` | Joins or rejoins a session with a nickname. | `201` for a new join; `200` for a rejoin |
+| `GET` | `/sessions/:code/current-question` | Returns the signed-in player’s current question and choices. | `200` |
 | `POST` | `/sessions/:code/answers` | Submits an answer for the authenticated player. | `201` |
+| `GET` | `/sessions/:code/leaderboard` | Returns the ranked players in the session. Requires authentication. | `200` |
+
+The server measures answer time and calculates points. A correct answer can earn fewer points as time runs out; incorrect or late answers earn zero points.
 
 Common session and gameplay error statuses include `400` for invalid input, `401` for missing or invalid authentication on protected actions, `403` when the account is not allowed to perform the action, `404` when the session or requested resource does not exist, and `409` when the request conflicts with the session’s current state.
 
@@ -167,6 +182,8 @@ Common session and gameplay error statuses include `400` for invalid input, `401
 The database includes:
 
 `users`, `question_sets`, `questions`, `question_choices`, `sessions`, `session_players`, `answers`, and `reward_claims`.
+
+See [the data dictionary](docs/data-dictionary.md) for table columns and constraints.
 
 ## Database commands
 
@@ -180,6 +197,8 @@ The database includes:
 | `npm run db:seed:undo` | Removes the seed data. |
 | `npm run db:check` | Checks database table row counts. |
 | `npm run db:reset` | Rebuilds and reseeds the configured database. |
+| `npm run docs:dictionary` | Generates the data dictionary from the database schema. |
+| `npm run docs:api` | Generates the API reference from the OpenAPI document. |
 | `npm run check` | Runs the course’s automated project check. |
 
 **Caution:** `npm run db:reset` and `npm run check` rebuild the database selected by the current configuration. Use a disposable database and back up any local data you want to keep.
@@ -202,8 +221,9 @@ Run the tests with line-coverage reporting:
 npm run test:coverage
 ```
 
-Latest recorded run: 29 tests passed across 7 suites. Coverage: 66.56% lines, 65.43% statements, 41.66% branches, and 45.83% functions. Results can change
-when tests or application code change.
+Latest verified run: 32 tests passed across 8 suites. Coverage: 68.61% lines, 67.53% statements, 41.66% branches, and 46.66% functions. These figures can change when tests or application code change.
+
+The Week 15 automatic check passed 51 checks with 0 failures.
 
 ### Postman collection
 
@@ -213,7 +233,7 @@ The Postman collection is located at:
 postman/Campus Escape API - Week 11.postman_collection.json
 ```
 
-It contains requests for authentication, question sets, pagination, cover uploads, sessions, gameplay, and results. Send requests individually or run the collection with Postman’s Collection Runner.
+It contains 49 requests for authentication, question sets, pagination, cover uploads, sessions, timed gameplay, leaderboards, and results. The Week 15 automatic check confirmed that the collection passed on a fresh database.
 
 To prepare the local database before a fresh collection run:
 
@@ -224,13 +244,19 @@ npm run dev
 
 `npm run db:reset` deletes and recreates the configured database before loading seed data. Do not run it against a database containing data you need to keep.
 
-## Deployment preparation
+## Deployment
 
-The repository includes a Render Blueprint in `render.yaml`. The deployment configuration uses a PostgreSQL connection URL, runs migrations, creates the configured administrator account, and then starts the API.
+The repository includes a Render Blueprint in `render.yaml`. It defines a web service and PostgreSQL database. The service builds with `npm ci` and starts with `npm run start:render`, which runs migrations, creates the first administrator if needed, and starts the API.
 
-Deployment settings such as `DATABASE_URL`, `JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` belong in the hosting provider’s environment settings. Keep passwords and secret values out of this README and out of Git.
+The live API is:
 
-The project has been rehearsed locally using a production-style database configuration. This README does not claim that the API has been deployed to a public hosting service.
+```text
+https://campus-escape-gianr.onrender.com/api/v1
+```
+
+Deployment secrets belong in Render’s environment settings. Do not commit passwords, database URLs, JWT secrets, or Hub keys.
+
+This deployment uses Render’s Free plan. A free web service spins down after 15 minutes without traffic, and its next request can take about a minute. Its local filesystem is temporary, so uploaded cover images can be lost after a restart, redeploy, or spin-down. Free PostgreSQL storage is limited to 1 GB and expires 30 days after creation. See [Render’s Free plan limits](https://render.com/docs/free).
 
 ## Project structure
 
@@ -240,10 +266,10 @@ The API separates responsibilities into these layers:
 - **Validators** check incoming request data.
 - **Controllers** handle HTTP requests and responses.
 - **Services** implement application and business rules.
-- **Repositories** isolate database queries.
+- **Repositories** provide reusable database queries.
 - **Models and migrations** describe and create database tables.
 
-Business rules belong in services, database access belongs in repositories, and request validation uses `express-validator`.
+Some gameplay service operations use parameterized SQL inside Sequelize transactions to keep answer recording, timing, and score updates atomic.
 
 ## Error response format
 
