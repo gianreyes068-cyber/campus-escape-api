@@ -1,6 +1,6 @@
-# Development journey: [your game title] API
+# Development journey: campus_escape API
 
-Student: [your name] · Section: [3-1 or 3-2] · Group: [group name]
+Student: Gian Fortes Reyes · Section: 3-2 · Group: 6
 
 One entry per milestone, written the week you did it. Newest at the bottom.
 
@@ -15,19 +15,31 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Changes to my design set: No ERD change was needed because the Week 11 users migration already contained password_hash. The OpenAPI contract documents the register, login, and me endpoints.
 - What I would explain to a classmate: A JWT is signed, not encrypted, so its payload can be read. Passwords and secret values should never go in the token.
 
-## M2 · - Dates worked: Nov 20–21, 2026 · Time spent: 2 hours and 55 minutes
-- Goal: Add a paginated question-bank list, cover-image uploads, and a complete player game flow.
-- What I built: Added pagination and sorting for question-set lists; added a nullable cover_url column and protected PNG/JPEG cover uploads; served uploaded covers; added an answer-submission endpoint that records answers, scores, and player progress; updated the Postman collection to complete a game.
+## M2 · The question bank
+- Dates worked: Nov 20–21, 2026 · Time spent: 2 hours and 55 minutes
+- Goal: Add question-set pagination, cover-image uploads, and the initial answer flow for a game.
+- What I built: Added pagination and sorting for question-set lists; added a nullable `cover_url` column and protected PNG/JPEG cover uploads; served uploaded covers; added the initial answer-submission endpoint to record answers, scores, and player progress; updated the Postman collection to finish a game.
 - Evidence: https://github.com/gianreyes068-cyber/campus-escape-api/pull/5 · 41209b5
 - Problem I hit: The first Week 13 check found request-order and URL issues, and the collection did not finish a game with a completed player.
 - How I solved it: Ordered the login and question-set setup requests before the session flow, made the cover URL use the check’s base URL, and added answer submission and session-ending requests. The final Week 13 check reported 39 passed and 0 failed.
 - Decision I made and why: Cover uploads accept PNG or JPEG files up to 1 MB and use server-generated names. This limits file type and size risks, though larger images must be resized.
-- Changes to my design set: Add nullable cover_url to question_sets; document the pagination response and POST /api/v1/sessions/{code}/answers endpoint in the design artifacts.
+- Changes to my design set: Added a nullable `cover_url` field to `question_sets` and documented the paginated response and `POST /api/v1/sessions/{code}/answers` endpoint.
 - What I would explain to a classmate: Pagination sends a small page of results plus metadata, so a client can request the next page without loading every question set at once.
 
 ## M3 · Gameplay
 
 ## M4 · Automated tests and server preparation
+
+- Dates worked: Nov 29, 2026 · Time spent: 2 hours and 6 minutes
+- Goal: Add automated tests and prepare the API to run with deployment settings.
+- What I built: Added Jest and Supertest tests for authentication, question-set behavior, session-player behavior, and API/CORS responses. Added test commands and coverage reporting. Prepared the server and database configuration for deployment, including a local production-style startup rehearsal.
+- Evidence: Week 14 automatic project check passed with 0 failures; `npm test` passed 18 tests; line coverage was 63.11%.
+- Problem I hit: I wasn’t sure why the disposable check database name ended with `_test`.
+- How I solved it: I checked the environment configuration and confirmed it adds `_test` in the test environment, keeping test data separate from my normal development database.
+- Decision I made and why: I keep automated tests on a separate test database so test setup does not erase my normal development data. The tradeoff is that the test database must be created locally.
+- Changes to my design set: Added test and deployment-preparation notes; the existing database tables and API design remain documented in their current sections.
+- What I would explain to a classmate: Supertest lets me make HTTP requests to the Express app from a test, while Jest checks whether the responses and service behavior match what I expect.
+
 
 ## M5 · API documentation and deployment
 

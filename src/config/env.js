@@ -16,6 +16,12 @@ if (missing.length > 0) {
   );
 }
 
+const baseDatabaseName = process.env.DB_NAME;
+const databaseName =
+  process.env.NODE_ENV === 'test'
+    ? `${baseDatabaseName}_test`
+    : baseDatabaseName;
+
 module.exports = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3001,
@@ -31,7 +37,7 @@ module.exports = {
     ssl: process.env.DB_SSL === 'true',
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: databaseName,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
