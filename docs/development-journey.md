@@ -65,7 +65,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Dates worked: Nov 29, 2026 · Time spent: 2 hours and 36 minutes
 - Goal: Complete the project portfolio and make the API easier to understand and hand off.
 - What I built: Generated a data dictionary for all 8 database tables and an API reference for 21 operations. Completed the technical specification, user guide, SE2 handoff, changelog, README updates, and six project diagrams.
-- Evidence: Week 16 automatic check: 55 passed, 0 failed. Add the commit hashes and pull request link after pushing this work.
+- Evidence: Week 16 automatic check: 55 passed, 0 failed; [PR #10](https://github.com/gianreyes068-cyber/campus-escape-api/pull/10) · commit `5fb119c`.
 - Problem I hit: Some diagram exports had extra filename suffixes, so they did not match the filenames required by the project check.
 - How I solved it: Added copies with the required names while keeping the original exports. The Week 16 automatic check then passed.
 - Decision I made and why: I documented the current limits, including that the API has no endpoints for authoring individual questions and Render’s free filesystem is temporary. This keeps the handoff accurate; the tradeoff is that those features remain future work.
