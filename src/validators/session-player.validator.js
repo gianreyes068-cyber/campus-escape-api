@@ -6,6 +6,8 @@ function codeParam() {
     .withMessage('code must be a six-digit number.');
 }
 
+const currentQuestionRules = [codeParam()];
+
 const joinRules = [
   codeParam(),
   body('nickname')
@@ -38,4 +40,4 @@ const answerRules = [
     .toInt(),
 ];
 
-module.exports = { joinRules, answerRules };
+module.exports = { currentQuestionRules, joinRules, answerRules };

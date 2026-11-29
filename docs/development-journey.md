@@ -27,9 +27,18 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - What I would explain to a classmate: Pagination sends a small page of results plus metadata, so a client can request the next page without loading every question set at once.
 
 ## M3 · Gameplay
+- Dates worked: Nov 29, 2026 · Time spent: 1 hour and 37 minutes
+- Goal: Add sequential timed gameplay, server-side scoring, and a live leaderboard.
+- What I built: Added current-question tracking and a server timestamp for each player. Added `GET /api/v1/sessions/:code/current-question` (`200`), updated answer submission to enforce the active question and calculate points using server time (`201`), and added `GET /api/v1/sessions/:code/leaderboard` (`200`). Updated the Postman flow to get a question, answer it, then read the leaderboard.
+- Evidence: Week 14 automatic check: 45 passed, 0 failed; Jest: 29 tests across 7 suites; line coverage: 66.56%; [PR #8](https://github.com/gianreyes068-cyber/campus-escape-api/pull/8) · commit `91356d7`.
+- Problem I hit: Answer submission awarded a fixed score and did not track which question was active or when its timer started.
+- How I solved it: Stored each player’s active question and server start time, calculated elapsed time on the server, and tested the scoring boundaries and leaderboard ranking.
+- Decision I made and why: Correct answers can earn up to 100 points per difficulty level, reduced linearly as the question time limit runs out. Wrong answers and answers at or after the limit earn 0. The tradeoff is that faster answers earn more points.
+- Changes to my design set: Added nullable `current_question_id` and `question_started_at` fields to `session_players`; documented the current-question and leaderboard endpoints.
+- What I would explain to a classmate: The server should measure answer time itself so a player cannot change the time value sent from their device.
+
 
 ## M4 · Automated tests and server preparation
-
 - Dates worked: Nov 29, 2026 · Time spent: 2 hours and 6 minutes
 - Goal: Add automated tests and prepare the API to run with deployment settings.
 - What I built: Added Jest and Supertest tests for authentication, question-set behavior, session-player behavior, and API/CORS responses. Added test commands and coverage reporting. Prepared the server and database configuration for deployment, including a local production-style startup rehearsal.
