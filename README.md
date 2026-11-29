@@ -1,189 +1,255 @@
-Campus Escape API
+# Campus Escape API
 
 Backend API for Campus Escape, a tournament game for the SorSU Bulan Campus library.
-CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: Gian Fortes Reyes (gianreyes068-cyber), BSCS 3-2
+CS 313 Software Engineering 1, A.Y. 2026–2027.
+
+- Developer: Gian Fortes Reyes (`gianreyes068-cyber`), BSCS 3-2
 - Group and game concept: Team 6
 
-This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
+This is my individual build of my group’s game concept. Every commit in this repository was made by me using Git on my own computer or in my own Codespace.
 
-## Tech stack
+## Technology
 
-| Layer | Tool |
+| Layer | Technology |
 |---|---|
-| Runtime | Node.js 22 LTS or newer |
+| Runtime | Node.js 22 or newer |
 | Web framework | Express 5 |
-| Database | PostgreSQL 16 or newer |
-| ORM and migrations | Sequelize 6 with sequelize-cli |
+| Database | PostgreSQL |
+| ORM and migrations | Sequelize 6 and sequelize-cli |
+| Authentication | bcryptjs and JSON Web Tokens |
+| Validation | express-validator |
+| Tests | Jest and Supertest |
 
-## Setup
+## Features
 
-```
-git clone [repository-url]
-cd [folder-name]
+- Register and log in with a school ID and password.
+- Protect account and game routes with bearer tokens and role checks.
+- Create, list, read, update, and delete question sets.
+- Paginate and sort question-set lists.
+- Upload PNG or JPEG question-set covers, up to 1 MB each.
+- Create sessions, look them up by join code, and change their status.
+- Join or rejoin sessions and submit answers.
+- Provide game information and finished-game results to the Library Game Hub.
+- Serve uploaded cover images from the `/uploads` path.
+- Prepare the API for deployment with a database URL, security headers, and a CORS allow-list.
+
+## Setup on your computer
+
+### Requirements
+
+Install Node.js 22 or newer and PostgreSQL before setting up the project.
+
+Clone the repository and install its packages:
+
+```powershell
+git clone https://github.com/gianreyes068-cyber/campus-escape-api.git
+cd campus-escape-api
 npm install
 ```
 
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
+Copy `.env.example` to `.env`. In `.env`, enter your own local PostgreSQL settings and password. Keep `.env` private; do not commit it.
 
-```
-npm run db:create     (first time only)
+For a new local database, run:
+
+```powershell
+npm run db:create
 npm run db:migrate
 npm run db:seed
 npm run db:check
 npm run dev
 ```
 
+Run `npm run db:create` only the first time you create that database. The API runs at:
+
+```text
+http://localhost:3001/api/v1
+```
+
 ## Environment variables
 
-| Key | Example | Purpose |
+| Variable | Local example | Purpose |
 |---|---|---|
-| NODE_ENV | development | Which config block to use |
-| PORT | 3001 | Port the API listens on (the library assigns the final port at deployment) |
-| DB_HOST | 127.0.0.1 | PostgreSQL host |
-| DB_PORT | 5432 | PostgreSQL port |
-| DB_NAME | your_game_slug | Database name: your game slug, with underscores |
-| DB_USER | postgres | Database user |
-| DB_PASSWORD | (your own) | Database password. Never commit this. |
-| HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| `NODE_ENV` | `development` | Selects the application environment. |
+| `PORT` | `3001` | Port used by the local API. The hosting service supplies the deployment port. |
+| `DB_HOST` | `127.0.0.1` | Local PostgreSQL host. |
+| `DB_PORT` | `5432` | Local PostgreSQL port. |
+| `DB_NAME` | `your_game_slug` | Local database name. Use your game slug with underscores. |
+| `DB_USER` | `postgres` | Local PostgreSQL user. |
+| `DB_PASSWORD` | Your own value | Local PostgreSQL password. Keep it private. |
+| `HUB_API_KEY` | A local development value | Key checked in the `X-Hub-Key` header for the results endpoint. The Library supplies its deployment key. |
+| `JWT_SECRET` | A private random value | Secret used to sign login tokens. Keep it private. |
+| `JWT_EXPIRES_IN` | `1h` | Token lifetime. |
+| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated browser origins allowed to call the API. |
 
-## Endpoints (Hub Contract v1.2)
+In production, the database can be configured with `DATABASE_URL`. Do not commit database URLs, passwords, JWT secrets, or the real Hub API key.
 
-Base URL: `http://localhost:3001/api/v1`
+## API
 
-| Method | Path | Purpose | Success |
+All API endpoints use this base path:
+
+```text
+http://localhost:3001/api/v1
+```
+
+### Hub endpoints
+
+| Method | Path | Purpose | Success status |
 |---|---|---|---|
-| GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
-| GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
-| GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| `GET` | `/health` | Reports whether the API and database are available. | `200`; `503` if the database is unavailable |
+| `GET` | `/game-info` | Returns the game’s information for the Hub. | `200` |
+| `GET` | `/results` | Returns finished games and player results. Requires `X-Hub-Key`; accepts optional `?since=`. | `200`; `401` without a valid key; `400` for an invalid `since` value |
 
-# Module 1 - Question Sets
+Example Hub header:
 
-| Method | Endpoint | Who May Call |
-|----------|----------|----------|
-| GET | /api/v1/question-sets | HOST, ADMIN |
-| POST | /api/v1/question-sets | HOST, ADMIN |
-| GET | /api/v1/question-sets/:id | HOST, ADMIN |
-| PATCH | /api/v1/question-sets/:id | HOST, ADMIN |
-| DELETE | /api/v1/question-sets/:id | HOST, ADMIN |
+```text
+X-Hub-Key: your-local-development-key
+```
 
-# Module 2 — Sessions and Joining
+Use your local development key when testing locally. Never publish the real deployment key.
 
-| Method | Endpoint | Who May Call |
-|----------|----------|----------|
-| POST | /api/v1/sessions | HOST, ADMIN |
-| GET | /api/v1/sessions/:code | Any authenticated account |
-| PATCH | /api/v1/sessions/:code | Session host, ADMIN |
-| POST | /api/v1/sessions/:code/players | Any authenticated account |
-| GET | /api/v1/sessions/:code/players | Any authenticated account |
+### Account endpoints
 
+| Method | Path | Purpose | Success status |
+|---|---|---|---|
+| `POST` | `/auth/register` | Registers an account. Public registration assigns the `PLAYER` role. | `201` |
+| `POST` | `/auth/login` | Checks the school ID and password and returns a bearer token. | `200` |
+| `GET` | `/auth/me` | Returns the account for the supplied bearer token. | `200` |
 
-## What "completed" means in my game
+Common account error statuses include `400` for invalid input, `401` for missing or invalid authentication, and `409` when a school ID or email is already registered. Unknown school IDs and wrong passwords receive the same login error response.
 
-A player completed Campus Escape by reaching the gate stage before the session ended. A player who stopped at an earlier stage did not complete the game.
+Send a token to protected endpoints like this:
 
-## Database Tables
+```text
+Authorization: Bearer your-login-token
+```
 
-users, question_sets, questions, question_choices, sessions, session_players, answers, reward_claims
+### Question-set endpoints
 
-## Database scripts
+These endpoints require an authenticated host account. Hosts can access their own question sets; another host cannot manage those sets.
 
-| Command | Description |
-|----------|----------|
-| npm run db:create | Create the database |
-| npm run db:migrate | Run pending migrations |
-| npm run db:migrate:status | Show migration status |
-| npm run db:seed | Load seed data |
-| npm run db:check | Verify table row counts |
-| npm run db:reset | Rebuild and reseed database |
-| npm run check | Run automated project checks |
+| Method | Path | Purpose | Success status |
+|---|---|---|---|
+| `GET` | `/question-sets` | Lists question sets with pagination and sorting. | `200` |
+| `POST` | `/question-sets` | Creates a question set. | `201` |
+| `GET` | `/question-sets/:id` | Reads one question set. | `200` |
+| `PATCH` | `/question-sets/:id` | Updates a question set. | `200` |
+| `DELETE` | `/question-sets/:id` | Deletes a question set when it is not in use by a session. | `204` |
+| `POST` | `/question-sets/:id/cover` | Uploads a PNG or JPEG cover using the multipart field `cover`. | `200` |
 
-# Testing
+The list endpoint returns `data` and pagination details in `meta`. It supports `page`, `limit`, `sort`, and `order` query parameters. Invalid query values return `400`.
 
-The Week 11 Postman collection is located in:
+Common question-set error statuses are `400` for invalid input, `401` when authentication is missing or invalid, `403` when the account is not allowed to manage the set, and `404` when the set does not exist. Deleting a set that is used by a session returns `409`. A cover upload larger than 1 MB returns `413`.
+
+Example paginated request:
+
+```text
+GET /api/v1/question-sets?page=1&limit=10&sort=title&order=asc
+```
+
+### Session and gameplay endpoints
+
+| Method | Path | Purpose | Success status |
+|---|---|---|---|
+| `POST` | `/sessions` | Creates a session for a question set. Requires a host account. | `201` |
+| `GET` | `/sessions/:code` | Reads a session by its join code. | `200` |
+| `PATCH` | `/sessions/:code` | Changes the session status. Requires its host. | `200` |
+| `POST` | `/sessions/:code/players` | Joins or rejoins a session with a nickname. | `201` for a new join; `200` for a rejoin |
+| `POST` | `/sessions/:code/answers` | Submits an answer for the authenticated player. | `201` |
+
+Common session and gameplay error statuses include `400` for invalid input, `401` for missing or invalid authentication on protected actions, `403` when the account is not allowed to perform the action, `404` when the session or requested resource does not exist, and `409` when the request conflicts with the session’s current state.
+
+## Database tables
+
+The database includes:
+
+`users`, `question_sets`, `questions`, `question_choices`, `sessions`, `session_players`, `answers`, and `reward_claims`.
+
+## Database commands
+
+| Command | Purpose |
+|---|---|
+| `npm run db:create` | Creates the configured database. |
+| `npm run db:migrate` | Applies pending migrations. |
+| `npm run db:migrate:status` | Shows migration status. |
+| `npm run db:migrate:undo` | Undoes the most recent migration. |
+| `npm run db:seed` | Loads the seed data. |
+| `npm run db:seed:undo` | Removes the seed data. |
+| `npm run db:check` | Checks database table row counts. |
+| `npm run db:reset` | Rebuilds and reseeds the configured database. |
+| `npm run check` | Runs the course’s automated project check. |
+
+**Caution:** `npm run db:reset` and `npm run check` rebuild the database selected by the current configuration. Use a disposable database and back up any local data you want to keep.
+
+## Testing
+
+The project uses Jest and Supertest. Jest uses a separate test database named `<DB_NAME>_test`. For example, if `DB_NAME` is `campus_escape`, the test database is `campus_escape_test`.
+
+Jest’s setup rebuilds the test database from the migrations and seed data before running tests. It does not use the normal development database.
+
+Run the tests:
+
+```powershell
+npm test
+```
+
+Run the tests with line-coverage reporting:
+
+```powershell
+npm run test:coverage
+```
+
+The latest recorded run had 18 passing tests and 63.11% line coverage. Results can change when tests or application code change.
+
+### Postman collection
+
+The Postman collection is located at:
 
 ```text
 postman/Campus Escape API - Week 11.postman_collection.json
 ```
 
-The collection covers the required test cases for:
+It contains requests for authentication, question sets, pagination, cover uploads, sessions, gameplay, and results. Send requests individually or run the collection with Postman’s Collection Runner.
 
-### Module 1 - Question Sets
+To prepare the local database before a fresh collection run:
 
-- Create a question set (201)
-- Validation failure (400)
-- Invalid JSON (400)
-- Missing user header (401)
-- Wrong role (403)
-- Read question sets (200)
-- Read one question set (200)
-- Question set not found (404)
-- Invalid id format (400)
-- Update question set (200)
-- Update by non-owner (403)
-- Empty update request (400)
-- Delete question set (204)
-
-### Module 2 - Sessions and Joining
-
-- Host starts a session (201)
-- Player attempts to start a session (403)
-- Read a session (200)
-- Invalid session code format (400)
-- Session code not found (404)
-- Player joins a session (201)
-- Same player rejoins a session (200)
-- Duplicate nickname (409)
-- Nickname validation failure (400)
-- Host starts the game (200)
-- New player joins too late (409)
-- Invalid status transition (409)
-
-## Running the Tests
-
-Start from a clean database:
-
-```bash
+```powershell
 npm run db:reset
 npm run dev
 ```
 
-Import the Postman collection and run the full collection.
+`npm run db:reset` deletes and recreates the configured database before loading seed data. Do not run it against a database containing data you need to keep.
 
-Expected result:
+## Deployment preparation
 
-```text
-Requests: Passed
-Failed: 0
-Errors: 0
-```
+The repository includes a Render Blueprint in `render.yaml`. The deployment configuration uses a PostgreSQL connection URL, runs migrations, creates the configured administrator account, and then starts the API.
 
-# Developer Notes
+Deployment settings such as `DATABASE_URL`, `JWT_SECRET`, `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD` belong in the hosting provider’s environment settings. Keep passwords and secret values out of this README and out of Git.
 
-This project follows the layered architecture required in CS 313:
+The project has been rehearsed locally using a production-style database configuration. This README does not claim that the API has been deployed to a public hosting service.
 
-- Routes
-- Validators
-- Controllers
-- Services
-- Repositories
-- Models
+## Project structure
 
-Business rules are implemented in services.
+The API separates responsibilities into these layers:
 
-Database access is isolated in repositories.
+- **Routes** map HTTP methods and paths.
+- **Validators** check incoming request data.
+- **Controllers** handle HTTP requests and responses.
+- **Services** implement application and business rules.
+- **Repositories** isolate database queries.
+- **Models and migrations** describe and create database tables.
 
-Validation is handled through express-validator.
+Business rules belong in services, database access belongs in repositories, and request validation uses `express-validator`.
 
-Error responses follow the format:
+## Error response format
+
+Errors use this JSON shape:
 
 ```json
 {
   "error": {
     "code": "ERROR_CODE",
-    "message": "Human readable message"
+    "message": "Human-readable message"
   }
 }
 ```
-
