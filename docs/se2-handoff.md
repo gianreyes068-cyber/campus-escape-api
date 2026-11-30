@@ -40,7 +40,7 @@ Use the interactive documentation for request fields, response examples, and err
 1. **Question content management:** The API can manage question sets, but it does not currently provide endpoints to create or edit individual questions and choices. The database must already contain the question content. Add and document question-management endpoints if the frontend needs hosts to author questions.
 2. **Uploaded cover persistence:** Cover images are stored in the web service’s local uploads folder. Render’s free service uses an ephemeral filesystem, so uploaded files may disappear after a restart or redeploy. Use persistent object storage before relying on uploaded covers in production.
 3. **Frontend and CORS configuration:** The frontend origin must be added exactly to `CORS_ORIGINS` in the Render service settings. Update that setting when the frontend is deployed to a new domain.
-4. **Administrator management:** The first administrator is created from the `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` environment settings. There is no API endpoint for changing account roles or managing accounts; decide whether SE2 needs a protected admin-management feature.
+4. **Administrator management:** The first administrator is created from the `ADMIN_SCHOOL_ID` and `ADMIN_PASSWORD` environment settings. ADMIN accounts can list accounts with `GET /users` and change another account's role with `PATCH /users/:id/role`. An administrator cannot change their own role. Add audit logging or finer-grained role rules if SE2 needs a stronger account-management workflow.
 
 ## Important response behavior
 

@@ -10,7 +10,7 @@ function toPublicUser(user) {
     school_id: user.school_id,
     full_name: user.full_name,
     email: user.email,
-    role: user.role,
+    role: String(user.role).toUpperCase(),
   };
 }
 
