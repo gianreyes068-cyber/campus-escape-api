@@ -35,6 +35,13 @@ async function create(req, res) {
   res.status(201).json(toJson(questionSet));
 }
 
+async function createQuestion(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const data = req.body;
+  const question = await service.createQuestion(id, data, req.user);
+  res.status(201).json({ question });
+}
+
 async function update(req, res) {
   const { id } = matchedData(req, { locations: ['params'] });
   const changes = matchedData(req, { locations: ['body'] });
@@ -55,4 +62,4 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { list, get, create, update, setCover, remove };
+module.exports = { list, get, create, createQuestion, update, setCover, remove };

@@ -48,6 +48,12 @@ function create(data, user) {
   return repository.create({ ...data, user_id: user.user_id });
 }
 
+async function createQuestion(id, data, user) {
+  const questionSet = await findOrFail(id);
+  assertOwner(questionSet, user);
+  return repository.createQuestion(questionSet.question_set_id, data);
+}
+
 async function update(id, changes, user) {
   const questionSet = await findOrFail(id);
   assertOwner(questionSet, user);
@@ -66,4 +72,4 @@ async function remove(id, user) {
   await repository.remove(questionSet);
 }
 
-module.exports = { list, get, create, update, setCover, remove };
+module.exports = { list, get, create, createQuestion, update, setCover, remove };

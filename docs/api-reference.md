@@ -38,6 +38,7 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 | GET | `/question-sets/{id}` | Read one question set owned by this host | login | 200, 400, 401, 403, 404 |
 | PATCH | `/question-sets/{id}` | Update a question set owned by this host | login | 200, 400, 401, 403, 404 |
 | DELETE | `/question-sets/{id}` | Delete a question set owned by this host | login | 204, 400, 401, 403, 404, 409 |
+| POST | `/question-sets/{id}/questions` | Add a question and its answer choices to a question set | login | 201, 400, 401, 403, 404 |
 | POST | `/question-sets/{id}/cover` | Upload a PNG or JPEG cover image | login | 200, 400, 401, 403, 404, 413 |
 
 ## Sessions

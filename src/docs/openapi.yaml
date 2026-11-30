@@ -575,6 +575,60 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
 
+  /question-sets/{id}/questions:
+    parameters:
+      - $ref: '#/components/parameters/QuestionSetId'
+    post:
+      tags: [Question Sets]
+      summary: Add a question and its answer choices to a question set
+      description: Only the host who owns the question set may add questions. Choices are indexed from zero, and correct_index identifies the correct choice.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_text, question_type, difficulty_level, correct_index, choices]
+              properties:
+                question_text:
+                  type: string
+                  minLength: 1
+                question_type:
+                  type: string
+                  enum: [multiple_choice, true_false]
+                difficulty_level:
+                  type: integer
+                  minimum: 1
+                  maximum: 4
+                time_limit_sec:
+                  type: integer
+                  minimum: 5
+                  maximum: 60
+                  default: 20
+                correct_index:
+                  type: integer
+                  minimum: 0
+                  description: Zero-based index of the correct item in choices.
+                choices:
+                  type: array
+                  minItems: 2
+                  maxItems: 6
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: Question and choices created atomically.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /question-sets/{id}/cover:
     parameters:
       - $ref: '#/components/parameters/QuestionSetId'

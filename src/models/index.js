@@ -22,10 +22,17 @@ const User = require('./user')(sequelize, DataTypes);
 const QuestionSet = require('./question-set')(sequelize, DataTypes);
 const Session = require('./session')(sequelize, DataTypes);
 const SessionPlayer = require('./session-player')(sequelize, DataTypes);
+const Question = require('./question')(sequelize, DataTypes);
+const QuestionChoice = require('./question-choice')(sequelize, DataTypes);
 
 // Define the table relationships.
 User.hasMany(QuestionSet, { foreignKey: 'user_id' });
 QuestionSet.belongsTo(User, { foreignKey: 'user_id' });
+
+QuestionSet.hasMany(Question, { foreignKey: 'question_set_id' });
+Question.belongsTo(QuestionSet, { foreignKey: 'question_set_id' });
+Question.hasMany(QuestionChoice, { foreignKey: 'question_id' });
+QuestionChoice.belongsTo(Question, { foreignKey: 'question_id' });
 
 QuestionSet.hasMany(Session, { foreignKey: 'question_set_id' });
 Session.belongsTo(QuestionSet, { foreignKey: 'question_set_id' });
@@ -44,4 +51,6 @@ module.exports = {
   QuestionSet,
   Session,
   SessionPlayer,
+  Question,
+  QuestionChoice,
 };
