@@ -1,4 +1,4 @@
-const { QuestionSet } = require('../models');
+const { QuestionSet, Question, QuestionChoice, sequelize } = require('../models');
 
 const SORTABLE_COLUMNS = [
   'question_set_id',
@@ -46,6 +46,45 @@ function create(data) {
   return QuestionSet.create(data);
 }
 
+function createQuestion(questionSetId, data) {
+  return sequelize.transaction(async (transaction) => {
+    const question = await Question.create(
+      {
+        question_set_id: questionSetId,
+        question_text: data.question_text,
+        question_type: data.question_type,
+        difficulty_level: data.difficulty_level,
+        time_limit_sec: data.time_limit_sec || 20,
+        correct_index: data.correct_index,
+      },
+      { transaction }
+    );
+
+    const choices = await QuestionChoice.bulkCreate(
+      data.choices.map((choice_text, choice_index) => ({
+        question_id: question.question_id,
+        choice_index,
+        choice_text,
+      })),
+      { transaction }
+    );
+
+    return {
+      question_id: question.question_id,
+      question_set_id: question.question_set_id,
+      question_text: question.question_text,
+      question_type: question.question_type,
+      difficulty_level: question.difficulty_level,
+      time_limit_sec: question.time_limit_sec,
+      correct_index: question.correct_index,
+      choices: choices.map((choice) => ({
+        choice_index: choice.choice_index,
+        choice_text: choice.choice_text,
+      })),
+    };
+  });
+}
+
 function update(questionSet, changes) {
   return questionSet.update(changes);
 }
@@ -59,6 +98,7 @@ module.exports = {
   findAndCountByOwner,
   findById,
   create,
+  createQuestion,
   update,
   remove,
 };

@@ -18,6 +18,7 @@ router.use(requireUser('host'));
 
 router.get('/', listRules, validate, controller.list);
 router.post('/', rules.createRules, validate, controller.create);
+router.post('/:id/questions', rules.createQuestionRules, validate, controller.createQuestion);
 
 // Upload one cover image for a question set you own.
 router.post('/:id/cover', rules.idParam, validate, uploadCover, controller.setCover);
