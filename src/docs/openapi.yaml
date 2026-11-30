@@ -134,7 +134,17 @@ components:
           example: maria@example.test
         role:
           type: string
+          enum: [PLAYER, HOST, ADMIN]
           example: HOST
+
+    UserList:
+      type: object
+      required: [users]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
 
     QuestionSet:
       type: object
@@ -367,6 +377,65 @@ paths:
           description: Public account information.
         '401':
           $ref: '#/components/responses/Unauthorized'
+
+  /users:
+    get:
+      tags: [Accounts]
+      summary: List all accounts (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Account list without password hashes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /users/{id}/role:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive account ID.
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags: [Accounts]
+      summary: Change another account's role (admin only)
+      description: Administrators cannot change their own role.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [PLAYER, HOST, ADMIN]
+                  example: HOST
+      responses:
+        '200':
+          description: Account role updated; public account details returned.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /question-sets:
     get:

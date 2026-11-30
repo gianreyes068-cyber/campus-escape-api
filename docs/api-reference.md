@@ -26,6 +26,8 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 | POST | `/auth/register` | Register a PLAYER account | nothing | 201, 400, 409 |
 | POST | `/auth/login` | Log in with a school ID and password | nothing | 200, 400, 401 |
 | GET | `/auth/me` | Get the account represented by the bearer token | login | 200, 401 |
+| GET | `/users` | List all accounts (admin only) | login | 200, 401, 403 |
+| PATCH | `/users/{id}/role` | Change another account's role (admin only) | login | 200, 400, 401, 403, 404, 409 |
 
 ## Question Sets
 

@@ -129,8 +129,10 @@ Use a local development key when testing locally. Never publish the real deploym
 | `POST` | `/auth/register` | Registers an account. Public registration assigns the `PLAYER` role. | `201` |
 | `POST` | `/auth/login` | Checks the school ID and password and returns a bearer token. | `200` |
 | `GET` | `/auth/me` | Returns the account for the supplied bearer token. | `200` |
+| `GET` | `/users` | Lists accounts without password hashes. ADMIN only. | `200` |
+| `PATCH` | `/users/:id/role` | Changes another account's role to `PLAYER`, `HOST`, or `ADMIN`. ADMIN only. | `200` |
 
-Common account error statuses include `400` for invalid input, `401` for missing or invalid authentication, and `409` when a school ID or email is already registered. Unknown school IDs and wrong passwords receive the same login error response.
+Common account error statuses include `400` for invalid input, `401` for missing or invalid authentication, `403` for a role that cannot access an endpoint, `404` when an account ID does not exist, and `409` when a school ID or email is already registered or an admin tries to change their own role. Unknown school IDs and wrong passwords receive the same login error response.
 
 Send a token to protected endpoints like this:
 
