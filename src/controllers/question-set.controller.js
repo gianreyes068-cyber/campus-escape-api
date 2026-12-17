@@ -14,7 +14,12 @@ function toJson(questionSet) {
 }
 
 async function list(req, res) {
-  const query = matchedData(req, { locations: ['query'] });
+  const validatedQuery = matchedData(req, { locations: ['query'] });
+  const query = {
+    ...validatedQuery,
+    sort: req.query.sort,
+    order: req.query.order,
+  };
   const result = await service.list(req.user, query);
 
   res.status(200).json({
