@@ -315,7 +315,7 @@ async function answer(joinCode, questionId, choiceIndex, user) {
 
     if (existingAnswer) {
       throw conflict(
-        'QUESTION_ALREADY_ANSWERED',
+        'ALREADY_ANSWERED',
         'You have already answered this question.'
       );
     }
